@@ -35,6 +35,8 @@ for idx, val in enumerate(coefficients):      # creating a list of sliders
     min_val, max_val = (-3.0, 3.0) if (idx % 6) >= 4 else (-1.0, 1.0)
     sliders.append(Slider(x, y, slider_w, slider_h, min_val, max_val, val, label, font))
 
+speed_slider = Slider(700, 550, 200, 18, 1, 1000, 1000, "Speed(points/fr)", font)
+
 def reset_coefficients():    # resetting coeficients when slider has moved
     for idx, val in enumerate(coefficients):
         slider = sliders[idx]
@@ -44,7 +46,7 @@ def reset_coefficients():    # resetting coeficients when slider has moved
     fern.coef = coefficients
     fern.reset()
 
-reset_button = Button(900, 550, 200, 40, "Reset Coefficients", font, reset_coefficients)
+reset_button = Button(1000, 550, 200, 40, "Reset Coefficients", font, reset_coefficients)
 
 clock = pygame.time.Clock()
 running = True
@@ -56,19 +58,20 @@ while running:
         for slider in sliders:
             slider.handle_event(event)
         reset_button.handle_event(event)
+        speed_slider.handle_event(event)
 
     new_coeffs = [slider.value for slider in sliders]  # tracking slide changes
     if new_coeffs != fern.coef:
         fern.coef = new_coeffs
         fern.reset()
 
-    fern.update()                        # draw
+    fern.update(int(speed_slider.value))                         # draw
     screen.fill((30,30,30))
     screen.blit(fern_surface, (0,0))
     reset_button.draw(screen)
     for slider in sliders:
         slider.draw(screen)
-
+    speed_slider.draw(screen)
     pygame.display.flip()
     clock.tick(20)
 
